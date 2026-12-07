@@ -42,7 +42,20 @@ def validar_estudiante(datos, nuevo=True):
     telefono = str(datos.get("telefono") or "").strip()
     if telefono and not telefono.isdigit():
         errores.append("El telefono solo debe tener numeros")
+    edad = datos.get("edad")
+    if edad not in (None, ""):
+        try:
+            edad = int(edad)
+            if edad < 1 or edad > 120:
+                errores.append("La edad debe estar entre 1 y 120")
+        except (TypeError, ValueError):
+            errores.append("La edad debe ser un numero")
     return errores
+
+
+def leer_edad(datos):
+    edad = datos.get("edad")
+    return None if edad in (None, "") else int(edad)
 
 
 @app.route("/")
@@ -79,10 +92,10 @@ def crear():
     try:
         with conectar() as con, con.cursor() as cur:
             cur.execute(
-                "INSERT INTO estudiantes (cedula, apellidos, nombres, telefono, direccion) "
-                "VALUES (%s, %s, %s, %s, %s)",
+                "INSERT INTO estudiantes (cedula, apellidos, nombres, telefono, direccion, edad) "
+                "VALUES (%s, %s, %s, %s, %s, %s)",
                 (datos["cedula"].strip(), datos["apellidos"].strip(), datos["nombres"].strip(),
-                 datos.get("telefono"), datos.get("direccion")),
+                 datos.get("telefono"), datos.get("direccion"), leer_edad(datos)),
             )
     except psycopg2.errors.UniqueViolation:
         return jsonify({"error": "Ya existe un estudiante con esa cedula"}), 409
@@ -98,10 +111,10 @@ def actualizar(cedula):
         return jsonify({"errores": errores}), 400
     with conectar() as con, con.cursor() as cur:
         cur.execute(
-            "UPDATE estudiantes SET apellidos=%s, nombres=%s, telefono=%s, direccion=%s "
+            "UPDATE estudiantes SET apellidos=%s, nombres=%s, telefono=%s, direccion=%s, edad=%s "
             "WHERE cedula=%s",
             (datos["apellidos"].strip(), datos["nombres"].strip(),
-             datos.get("telefono"), datos.get("direccion"), cedula),
+             datos.get("telefono"), datos.get("direccion"), leer_edad(datos), cedula),
         )
         if cur.rowcount == 0:
             return jsonify({"error": "Estudiante no encontrado"}), 404

@@ -17,6 +17,7 @@ def main(page: ft.Page):
     nombres = ft.TextField(label="Nombres", width=300)
     telefono = ft.TextField(label="Telefono", width=200)
     direccion = ft.TextField(label="Direccion", width=400)
+    edad = ft.TextField(label="Edad", width=100, max_length=3)
     mensaje = ft.Text()
 
     tabla = ft.DataTable(
@@ -26,6 +27,7 @@ def main(page: ft.Page):
             ft.DataColumn(ft.Text("Nombres")),
             ft.DataColumn(ft.Text("Telefono")),
             ft.DataColumn(ft.Text("Direccion")),
+            ft.DataColumn(ft.Text("Edad")),
         ],
         rows=[],
     )
@@ -42,6 +44,7 @@ def main(page: ft.Page):
             "nombres": nombres.value.strip(),
             "telefono": telefono.value.strip() or None,
             "direccion": direccion.value.strip() or None,
+            "edad": edad.value.strip() or None,
         }
 
     def respuesta_a_texto(r):
@@ -51,7 +54,7 @@ def main(page: ft.Page):
         return info.get("mensaje") or info.get("error", "")
 
     def limpiar(e=None):
-        for campo in (cedula, apellidos, nombres, telefono, direccion):
+        for campo in (cedula, apellidos, nombres, telefono, direccion, edad):
             campo.value = ""
         cedula.disabled = False
         page.update()
@@ -62,6 +65,7 @@ def main(page: ft.Page):
         nombres.value = est["nombres"]
         telefono.value = est["telefono"] or ""
         direccion.value = est["direccion"] or ""
+        edad.value = str(est["edad"]) if est.get("edad") is not None else ""
         cedula.disabled = True  # la cedula no se cambia al editar
         avisar(f"Seleccionado: {est['apellidos']} {est['nombres']}", ft.Colors.BLUE)
 
@@ -76,6 +80,7 @@ def main(page: ft.Page):
                         ft.DataCell(ft.Text(est["nombres"])),
                         ft.DataCell(ft.Text(est["telefono"] or "")),
                         ft.DataCell(ft.Text(est["direccion"] or "")),
+                        ft.DataCell(ft.Text(str(est["edad"]) if est.get("edad") is not None else "")),
                     ],
                     on_select_changed=lambda e, est=est: seleccionar(est),
                 )
@@ -123,7 +128,7 @@ def main(page: ft.Page):
     page.add(
         ft.Text("Gestion de Estudiantes", size=26, weight=ft.FontWeight.BOLD),
         ft.Row([cedula, apellidos, nombres], wrap=True),
-        ft.Row([telefono, direccion], wrap=True),
+        ft.Row([telefono, direccion, edad], wrap=True),
         ft.Row(
             [
                 ft.ElevatedButton("Guardar", icon=ft.Icons.SAVE, on_click=guardar),
